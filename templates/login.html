@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Sign In</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="auth-page">
+
+    <section class="auth-brand">
+
+        <div>
+            <div class="brand">
+                <span class="brand-mark">S</span>
+                SECURE<span>VAULT</span>
+            </div>
+
+            <p style="
+                margin: 8px 0 0 49px;
+                color: #D9AD72;
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            ">
+                Made by <strong>Zain Shahzad</strong> &amp;
+                <strong>Abdul Rehman</strong>
+            </p>
+        </div>
+
+        <div class="brand-message">
+            <div class="eyebrow">TRUST • SECURITY • FINANCE</div>
+
+            <h1>Your finances, protected by design.</h1>
+
+            <p>
+                A secure micro-finance environment designed
+                to protect customer information and financial records.
+            </p>
+        </div>
+
+        <small>SECUREVAULT MICRO-FINANCE © 2026</small>
+
+    </section>
+
+    <section class="auth-panel">
+
+        <div class="auth-card">
+
+            <div class="eyebrow">ACCOUNT ACCESS</div>
+
+            <h2>Welcome back.</h2>
+
+            <p class="subtitle">
+                Sign in with your registered credentials to continue.
+            </p>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Username</label>
+
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button class="btn btn-gold" type="submit">
+                    Continue securely →
+                </button>
+
+            </form>
+
+            <p class="subtitle" style="margin-top:25px; margin-bottom:0">
+                Protected access with password verification and
+                two-factor authentication.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | MFA Verification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="auth-page">
+
+    <section class="auth-brand">
+        <div class="brand">
+            <span class="brand-mark">S</span>
+            SECURE<span>VAULT</span>
+        </div>
+
+        <div class="brand-message">
+            <div class="eyebrow">SECOND FACTOR VERIFICATION</div>
+            <h1>One more step to secure your account.</h1>
+            <p>
+                Verify your identity using a time-based
+                one-time password.
+            </p>
+        </div>
+
+        <small>SECUREVAULT MICRO-FINANCE © 2026</small>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+
+            <div class="eyebrow">IDENTITY VERIFICATION</div>
+            <h2>Verify your login.</h2>
+            <p class="subtitle">
+                Enter the six-digit code from your authenticator app.
+            </p>
+
+            {% if secret %}
+                <div class="info">
+                    <strong>First-time enrollment</strong><br>
+                    Add a new account manually in Google Authenticator
+                    or another compatible authenticator app.
+
+                    <br><br>
+                    Account: SecureVault
+
+                    <br><br>
+                    Secret key:
+                    <strong>{{ secret }}</strong>
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label>6-digit verification code</label>
+                <input type="text" name="otp"
+                       placeholder="000000"
+                       inputmode="numeric"
+                       pattern="[0-9]{6}"
+                       maxlength="6"
+                       required>
+
+                <button class="btn btn-gold" type="submit">
+                    Verify and continue →
+                </button>
+            </form>
+
+            <p class="subtitle" style="margin-top:25px">
+                Your verification code changes every 30 seconds.
+            </p>
+
+            <a href="{{ url_for('login') }}"
+               style="color:#8A612F; font-size:13px">
+                Return to login
+            </a>
+
+        </div>
+    </section>
+
+</div>
+
+</body>
+</html>

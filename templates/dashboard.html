@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark">S</span>
+            SECURE<span>VAULT</span>
+        </div>
+
+        <div class="topbar-right">
+            <small>{{ username }}</small>
+
+            <form class="logout-form" method="POST"
+                  action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="logout-button" type="submit">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <div>
+                <div class="eyebrow">SECURE FINANCIAL WORKSPACE</div>
+                <h1>Welcome, {{ username }}.</h1>
+                <p>Your account and activities are protected by SecureVault.</p>
+            </div>
+
+            <span class="role-tag">{{ role }}</span>
+        </section>
+
+        {% if role == "customer" %}
+
+            <div class="grid">
+                <div class="stat">
+                    <small>YOUR LOAN APPLICATIONS</small>
+                    <strong>{{ loans|length }}</strong>
+                </div>
+                <div class="stat">
+                    <small>ACCOUNT ROLE</small>
+                    <strong style="font-size:19px">Customer</strong>
+                </div>
+            </div>
+
+            <section class="card">
+                <h2>Apply for a loan</h2>
+
+                <form method="POST" action="{{ url_for('apply_loan') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <label>Loan amount (PKR)</label>
+                    <input type="number" name="amount"
+                           min="1" max="1000000" required>
+
+                    <label>Loan purpose</label>
+                    <input type="text" name="purpose"
+                           maxlength="100"
+                           placeholder="e.g. Small business expansion" required>
+
+                    <button class="btn btn-dark" type="submit">
+                        Submit application
+                    </button>
+                </form>
+            </section>
+
+        {% elif role == "officer" %}
+
+            <div class="grid">
+                <div class="stat">
+                    <small>TOTAL APPLICATIONS</small>
+                    <strong>{{ loans|length }}</strong>
+                </div>
+                <div class="stat">
+                    <small>PENDING APPLICATIONS</small>
+                    <strong>{{ loans|selectattr('status', 'equalto', 'Pending')|list|length }}</strong>
+                </div>
+            </div>
+
+        {% elif role == "auditor" %}
+
+            <div class="grid">
+                <div class="stat">
+                    <small>AVAILABLE LOANS</small>
+                    <strong>{{ loans|length }}</strong>
+                </div>
+                <div class="stat">
+                    <small>AUDIT ENTRIES</small>
+                    <strong>{{ logs|length }}</strong>
+                </div>
+            </div>
+
+        {% elif role == "admin" %}
+
+            <div class="grid">
+                <div class="stat">
+                    <small>REGISTERED USERS</small>
+                    <strong>{{ users|length }}</strong>
+                </div>
+                <div class="stat">
+                    <small>SYSTEM ROLE</small>
+                    <strong style="font-size:19px">Administrator</strong>
+                </div>
+            </div>
+
+        {% endif %}
+
+        {% if role in ["customer", "officer", "auditor"] %}
+
+            <section class="card">
+                <h2>
+                    {% if role == "customer" %}
+                        My loan applications
+                    {% else %}
+                        Loan records
+                    {% endif %}
+                </h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                {% if role != "customer" %}
+                                    <th>Customer</th>
+                                {% endif %}
+                                <th>Amount</th>
+                                <th>Purpose</th>
+                                <th>Status</th>
+                                {% if role == "officer" %}
+                                    <th>Actions</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for loan in loans %}
+                            <tr>
+                                <td>{{ loan.id }}</td>
+
+                                {% if role != "customer" %}
+                                    <td>{{ loan.full_name }}</td>
+                                {% endif %}
+
+                                <td>PKR {{ "{:,}".format(loan.amount) }}</td>
+                                <td>{{ loan.purpose }}</td>
+                                <td>
+                                    <span class="status {{ loan.status }}">
+                                        {{ loan.status }}
+                                    </span>
+                                </td>
+
+                                {% if role == "officer" %}
+                                    <td>
+                                        {% if loan.status == "Pending" %}
+                                        <div class="actions">
+
+                                            <form method="POST"
+                                                  action="{{ url_for('loan_action', loan_id=loan.id, action='approve') }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button class="approve" type="submit">
+                                                    Approve
+                                                </button>
+                                            </form>
+
+                                            <form method="POST"
+                                                  action="{{ url_for('loan_action', loan_id=loan.id, action='reject') }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button class="reject" type="submit">
+                                                    Reject
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                        {% else %}
+                                            Completed
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6">No loan records available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        {% endif %}
+
+        {% if role == "admin" %}
+            <section class="card">
+                <h2>Registered accounts</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Assigned role</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.role }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if role == "auditor" %}
+            <section class="card">
+                <h2>Audit activity</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.username }}</td>
+                                <td>{{ log.action }}</td>
+                                <td>{{ log.details }}</td>
+                                <td>{{ log.created_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4">No audit entries available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+
+        <div class="footer">
+            SECUREVAULT • MICRO-FINANCE SECURITY SYSTEM • 2026
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+secret.key
+audit.key
+securevault.db
+.env
+flask_secret.key
+*.db
